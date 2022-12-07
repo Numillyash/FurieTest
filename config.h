@@ -2,7 +2,7 @@
 #define CONFIG_H
 
 #define _CRT_SECURE_NO_WARNINGS
-// #define DEBUG
+#define DEBUG
 
 #include <stdio.h>
 #include <math.h>

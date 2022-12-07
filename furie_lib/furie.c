@@ -176,11 +176,11 @@ char *parse_str(char *str, int *num)
 int check_for_bit_LA(number *value)
 {
     int num, count, ln_count = 0;
-    char *str = value->mas;
-    char *mas1 = parse_str(str, &num);
-    count = num;
+    char *mas1 = (char *)malloc(value->current_count);
+    memcpy(mas1, value->mas, value->current_count);
+    count = value->current_count;
 
-    printf("Resize str to num = %d\n", num, ln_count);
+    printf("Resize str to num = %d, cur_c = %d\n", num, value->current_count);
     num = 1;
     do
     {

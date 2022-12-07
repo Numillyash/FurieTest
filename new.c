@@ -29,27 +29,12 @@
 
 int main(int argc, char *argv[])
 {
-    int num, count, ln_count = 0;
-    char *str = argv[1];
-    char *mas1 = parse_str(str, &num);
-    count = num;
-
-    printf("Resize str to num = %d\n", num, ln_count);
-    num = 1;
-    do
+    number val = init();
+    int i = 0;
+    for (i = 0; i < strlen(argv[1]); i++)
     {
-        num <<= 1;
-        ln_count += 1;
-    } while (count > num);
-    mas1 = (char *)realloc(mas1, num);
-    for (int i = count; i < num; i++)
-        mas1[i] = 0;
-
-    for (size_t i = 0; i < num; i++)
-    {
-        printf("%d", mas1[i]);
+        add_digit(&val, argv[1][i] - '0');
     }
-    printf(" %d %d\nTEST!!!\n", num, ln_count);
-
-    Test_FFT(mas1, num, ln_count);
+    print_number_as_is(&val);
+    check_for_bit_LA(&val);
 }
