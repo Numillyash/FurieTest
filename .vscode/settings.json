@@ -1,0 +1,10 @@
+{
+  "files.associations": {
+    "complex": "cpp",
+    "iostream": "cpp",
+    "ostream": "cpp",
+    "array": "cpp",
+    "initializer_list": "cpp",
+    "bit_la.h": "c"
+  }
+}
