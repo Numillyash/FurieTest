@@ -5,6 +5,9 @@
     "ostream": "cpp",
     "array": "cpp",
     "initializer_list": "cpp",
-    "bit_la.h": "c"
+    "bit_la.h": "c",
+    "functional": "c",
+    "type_traits": "c",
+    "*.tcc": "c"
   }
 }

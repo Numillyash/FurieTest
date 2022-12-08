@@ -29,12 +29,12 @@
 
 int main(int argc, char *argv[])
 {
-    number val = init();
+    number val_1 = int_to_number(atoi(argv[1]));
+    number val_2 = int_to_number(atoi(argv[2]));
     int i = 0;
-    for (i = 0; i < strlen(argv[1]); i++)
-    {
-        add_digit(&val, argv[1][i] - '0');
-    }
-    print_number_as_is(&val);
-    check_for_bit_LA(&val);
+    print_number_as_is(&val_1);
+    print_number_as_is(&val_2);
+    number val_3 = multiply_furie(&val_1, &val_2);
+    print_number_as_is(&val_3);
+    print_number_decimal(&val_3);
 }

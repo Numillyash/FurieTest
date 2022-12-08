@@ -173,29 +173,151 @@ char *parse_str(char *str, int *num)
     return res;
 }
 
-int check_for_bit_LA(number *value)
+int convert_number(number *value, char **input, int *count, int *ln_count)
 {
-    int num, count, ln_count = 0;
-    char *mas1 = (char *)malloc(value->current_count);
-    memcpy(mas1, value->mas, value->current_count);
-    count = value->current_count;
-
-    printf("Resize str to num = %d, cur_c = %d\n", num, value->current_count);
-    num = 1;
+    int num = 1, i;
+    *ln_count = 0;
+    *input = (char *)malloc(value->current_count);
+    if (*input == NULL)
+    {
+        return MEMORY_ALLOCATION_FAILURE;
+    }
+    memcpy(*input, value->mas, value->current_count);
+    // for (i = 0; i < value->current_count - 1; i++)
+    // {
+    //     (*input)[i] = value->mas[value->current_count - i - 2];
+    // }
+    *count = value->current_count;
     do
     {
         num <<= 1;
-        ln_count += 1;
-    } while (count > num);
-    mas1 = (char *)realloc(mas1, num);
-    for (int i = count; i < num; i++)
-        mas1[i] = 0;
-
-    for (size_t i = 0; i < num; i++)
+        *ln_count += 1;
+    } while (*count > num);
+    *input = (char *)realloc(*input, num);
+    if (*input == NULL)
     {
-        printf("%d", mas1[i]);
+        return MEMORY_ALLOCATION_FAILURE;
     }
-    printf(" %d %d\nTEST!!!\n", num, ln_count);
+    for (; *count < num; (*count)++)
+        (*input)[(*count) + 1] = 0;
+    // for (i = 0; i < num; i++)
+    //     printf("%d", (*input)[i]);
+    // printf("\nnum = %d, count = %d, ln_count = %d\nnumber: count = %d\n", num, *count, *ln_count, value->current_count - 1);
+}
 
+int check_for_bit_LA(number *value)
+{
+    int num, ln_count;
+    char *mas1;
+
+    convert_number(value, &mas1, &num, &ln_count);
     Test_FFT(mas1, num, ln_count);
+}
+
+number multiply_furie(number *value_1, number *value_2)
+{
+    // Init variables
+    int len, ln_count, len_1, ln_count_1, len_2, ln_count_2;
+    char *mas_1, *mas_2;
+    int i; // iterator
+
+    // Convert number to char arrays
+    convert_number(value_1, &mas_1, &len_1, &ln_count_1);
+    convert_number(value_2, &mas_2, &len_2, &ln_count_2);
+    // Alignment
+    if (len_1 > len_2)
+    {
+        mas_1 = (char *)realloc(mas_1, len_1 * 2);
+        for (i = len_1; i < len_1 * 2; i++)
+        {
+            mas_1[i] = 0;
+        }
+        mas_2 = (char *)realloc(mas_2, len_1 * 2);
+        for (i = len_2; i < len_1 * 2; i++)
+        {
+            mas_2[i] = 0;
+        }
+        len = len_1 << 1;
+        ln_count = ++ln_count_1;
+    }
+    else
+    {
+        mas_1 = (char *)realloc(mas_1, len_2 * 2);
+        for (i = len_1; i < len_2 * 2; i++)
+        {
+            mas_1[i] = 0;
+        }
+        mas_2 = (char *)realloc(mas_2, len_2 * 2);
+        for (i = len_2; i < len_2 * 2; i++)
+        {
+            mas_2[i] = 0;
+        }
+        len = len_2 << 1;
+        ln_count = ++ln_count_2;
+    }
+    // Init furie arrays
+    float *Re_1 = (float *)malloc(len * sizeof(float));
+    float *Im_1 = (float *)malloc(len * sizeof(float));
+    float *Re_2 = (float *)malloc(len * sizeof(float));
+    float *Im_2 = (float *)malloc(len * sizeof(float));
+    // answer
+    float *Re_3 = (float *)malloc(len * sizeof(float));
+    float *Im_3 = (float *)malloc(len * sizeof(float));
+    // fill furie arrays from string
+    for (i = 0; i < len; i++)
+    {
+        Re_1[i] = (float)mas_1[i];
+        Im_1[i] = 0.0;
+    }
+    for (i = 0; i < len; i++)
+    {
+        Re_2[i] = (float)mas_2[i];
+        Im_2[i] = 0.0;
+    }
+    free(mas_1);
+    free(mas_2);
+    // answer
+    for (i = 0; i < len; i++)
+    {
+        Re_3[i] = 0.0;
+        Im_3[i] = 0.0;
+    }
+    // Straight FFT
+    FFT(Re_1, Im_1, len, ln_count, FT_DIRECT);
+    FFT(Re_2, Im_2, len, ln_count, FT_DIRECT);
+    // Multy
+    for (i = 0; i < len; i++)
+    {
+        Re_3[i] = Re_1[i] * Re_2[i] - Im_1[i] * Im_2[i];
+        Im_3[i] = Im_1[i] * Re_2[i] + Re_1[i] * Im_2[i];
+    }
+    free(Re_1);
+    free(Im_1);
+    free(Re_2);
+    free(Im_2);
+    // Rev FFT
+    FFT(Re_3, Im_3, len, ln_count, FT_INVERSE);
+    // Convert to number
+    number result = init();
+    result.size = len;
+    result.current_count = len;
+    free(result.mas);
+    result.mas = (char *)malloc(len);
+    memset(result.mas, 0, len);
+    for (i = 0; i < len; i++)
+    {
+        result.mas[i] += (int)(Re_3[i] < 0 ? (Re_3[i] - 0.5) : (Re_3[i] + 0.5));
+        if (result.mas[i] >> 1)
+        {
+            result.mas[i + 1] = result.mas[i] >> 1;
+            result.mas[i] &= 1;
+        }
+    }
+    for (i = len - 1; i > 0 && result.mas[i - 1] == 0; i--)
+        ;
+    result.mas = (char *)realloc(result.mas, i);
+    result.current_count = i;
+    add_digit(&result, 0);
+    swap(result.mas[result.current_count - 1], result.mas[result.current_count - 2]);
+    return result;
 }

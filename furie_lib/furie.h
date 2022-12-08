@@ -6,7 +6,7 @@
 #define bool char
 #define true 1
 #define false 0
-#define max_error 0.001f
+#define max_error 0.001
 
 // BOOL FFT(float *Rdat, float *Idat, int N, int LogN, int Ft_Flag);
 
@@ -15,3 +15,5 @@
 // char *parse_str(char *str, int *num);
 
 int check_for_bit_LA(number *value);
+
+number multiply_furie(number *value_1, number *value_2);
